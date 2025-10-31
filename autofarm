@@ -1,0 +1,1008 @@
+-- Murder Mystery 2 | Halloween - Transparent UI
+-- Автор: Vehub team
+
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- Главное GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MM2HalloweenUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game.CoreGui
+
+-- Главное окно с полупрозрачностью
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+MainFrame.BackgroundTransparency = 0.3
+MainFrame.BorderSizePixel = 0
+MainFrame.Size = UDim2.new(0, 520, 0, 320)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+
+local UICorner = Instance.new("UICorner", MainFrame)
+UICorner.CornerRadius = UDim.new(0, 20)
+
+-- Blur эффект
+local BlurEffect = Instance.new("ImageLabel", MainFrame)
+BlurEffect.Size = UDim2.new(1, 0, 1, 0)
+BlurEffect.BackgroundTransparency = 1
+BlurEffect.Image = "rbxassetid://8992230677"
+BlurEffect.ImageColor3 = Color3.fromRGB(20, 20, 30)
+BlurEffect.ImageTransparency = 0.7
+BlurEffect.ScaleType = Enum.ScaleType.Slice
+BlurEffect.SliceCenter = Rect.new(99, 99, 99, 99)
+BlurEffect.ZIndex = 0
+Instance.new("UICorner", BlurEffect).CornerRadius = UDim.new(0, 20)
+
+-- Градиентная обводка
+local UIStroke = Instance.new("UIStroke", MainFrame)
+UIStroke.Color = Color3.fromRGB(138, 43, 226)
+UIStroke.Thickness = 2
+UIStroke.Transparency = 0.2
+
+local UIGradient = Instance.new("UIGradient", UIStroke)
+UIGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(138, 43, 226)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 105, 180)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(138, 43, 226))
+}
+
+-- Анимация градиента обводки (бесконечная)
+task.spawn(function()
+    while task.wait() do
+        local tween = TweenService:Create(UIGradient, TweenInfo.new(3, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), {
+            Rotation = UIGradient.Rotation + 360
+        })
+        tween:Play()
+        tween.Completed:Wait()
+    end
+end)
+
+-- Заголовок с иконкой
+local TitleContainer = Instance.new("Frame", MainFrame)
+TitleContainer.BackgroundTransparency = 1
+TitleContainer.Position = UDim2.new(0, 20, 0, 20)
+TitleContainer.Size = UDim2.new(1, -40, 0, 50)
+TitleContainer.ZIndex = 2
+
+local TitleIcon = Instance.new("TextLabel", TitleContainer)
+TitleIcon.BackgroundTransparency = 1
+TitleIcon.Position = UDim2.new(0, 0, 0, 0)
+TitleIcon.Size = UDim2.new(0, 40, 0, 40)
+TitleIcon.Font = Enum.Font.GothamBold
+TitleIcon.Text = "🎃"
+TitleIcon.TextSize = 28
+TitleIcon.TextColor3 = Color3.fromRGB(255, 140, 0)
+TitleIcon.ZIndex = 2
+
+local Title = Instance.new("TextLabel", TitleContainer)
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 50, 0, 0)
+Title.Size = UDim2.new(1, -50, 0, 25)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "Murder Mystery 2 • Halloween 2025"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextStrokeTransparency = 0.8
+Title.ZIndex = 2
+
+local SubTitle = Instance.new("TextLabel", TitleContainer)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.new(0, 50, 0, 25)
+SubTitle.Size = UDim2.new(1, -50, 0, 20)
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.Text = "by Vehub team"
+SubTitle.TextColor3 = Color3.fromRGB(200, 200, 220)
+SubTitle.TextSize = 12
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.TextTransparency = 0.3
+SubTitle.ZIndex = 2
+
+-- Контейнер вкладок
+local TabsContainer = Instance.new("Frame", MainFrame)
+TabsContainer.Size = UDim2.new(0, 160, 0, 50)
+TabsContainer.Position = UDim2.new(0, 20, 0, 85)
+TabsContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+TabsContainer.BackgroundTransparency = 0.4
+TabsContainer.BorderSizePixel = 0
+TabsContainer.ZIndex = 2
+Instance.new("UICorner", TabsContainer).CornerRadius = UDim.new(0, 12)
+
+local TabsStroke = Instance.new("UIStroke", TabsContainer)
+TabsStroke.Color = Color3.fromRGB(80, 80, 100)
+TabsStroke.Thickness = 1
+TabsStroke.Transparency = 0.5
+
+-- Индикатор активной вкладки
+local TabIndicator = Instance.new("Frame", TabsContainer)
+TabIndicator.Size = UDim2.new(0, 70, 0, 36)
+TabIndicator.Position = UDim2.new(0, 7, 0, 7)
+TabIndicator.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+TabIndicator.BackgroundTransparency = 0.3
+TabIndicator.BorderSizePixel = 0
+TabIndicator.ZIndex = 2
+Instance.new("UICorner", TabIndicator).CornerRadius = UDim.new(0, 10)
+
+-- Кнопки вкладок
+local MainTab = Instance.new("TextButton", TabsContainer)
+MainTab.Size = UDim2.new(0, 70, 0, 36)
+MainTab.Position = UDim2.new(0, 7, 0, 7)
+MainTab.BackgroundTransparency = 1
+MainTab.BorderSizePixel = 0
+MainTab.Text = "⚡ Main"
+MainTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+MainTab.TextSize = 13
+MainTab.Font = Enum.Font.GothamBold
+MainTab.ZIndex = 3
+
+local MiscTab = Instance.new("TextButton", TabsContainer)
+MiscTab.Size = UDim2.new(0, 70, 0, 36)
+MiscTab.Position = UDim2.new(0, 83, 0, 7)
+MiscTab.BackgroundTransparency = 1
+MiscTab.BorderSizePixel = 0
+MiscTab.Text = "⚙️ Misc"
+MiscTab.TextColor3 = Color3.fromRGB(150, 150, 180)
+MiscTab.TextSize = 13
+MiscTab.Font = Enum.Font.GothamBold
+MiscTab.ZIndex = 3
+
+-- Контейнер контента
+local ContentContainer = Instance.new("Frame", MainFrame)
+ContentContainer.Size = UDim2.new(0, 300, 0, 200)
+ContentContainer.Position = UDim2.new(0, 200, 0, 85)
+ContentContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+ContentContainer.BackgroundTransparency = 0.4
+ContentContainer.BorderSizePixel = 0
+ContentContainer.ZIndex = 2
+Instance.new("UICorner", ContentContainer).CornerRadius = UDim.new(0, 12)
+
+local ContentStroke = Instance.new("UIStroke", ContentContainer)
+ContentStroke.Color = Color3.fromRGB(80, 80, 100)
+ContentStroke.Thickness = 1
+ContentStroke.Transparency = 0.5
+
+-- ScrollingFrame для Main контента
+local MainContent = Instance.new("ScrollingFrame")
+MainContent.Name = "MainContent"
+MainContent.Parent = ContentContainer
+MainContent.Size = UDim2.new(1, -20, 1, -20)
+MainContent.Position = UDim2.new(0, 10, 0, 10)
+MainContent.BackgroundTransparency = 1
+MainContent.BorderSizePixel = 0
+MainContent.ScrollBarThickness = 4
+MainContent.ScrollBarImageColor3 = Color3.fromRGB(138, 43, 226)
+MainContent.CanvasSize = UDim2.new(0, 0, 0, 220)
+MainContent.ZIndex = 2
+
+-- ScrollingFrame для Misc контента
+local MiscContent = Instance.new("ScrollingFrame")
+MiscContent.Name = "MiscContent"
+MiscContent.Parent = ContentContainer
+MiscContent.Size = UDim2.new(1, -20, 1, -20)
+MiscContent.Position = UDim2.new(0, 10, 0, 10)
+MiscContent.BackgroundTransparency = 1
+MiscContent.BorderSizePixel = 0
+MiscContent.ScrollBarThickness = 4
+MiscContent.ScrollBarImageColor3 = Color3.fromRGB(138, 43, 226)
+MiscContent.CanvasSize = UDim2.new(0, 0, 0, 100)
+MiscContent.Visible = false
+MiscContent.ZIndex = 2
+
+-- Функция создания красивого переключателя
+local function createToggle(parent, text, emoji, yPos)
+    local ToggleFrame = Instance.new("Frame")
+    ToggleFrame.Parent = parent
+    ToggleFrame.Size = UDim2.new(0, 260, 0, 50)
+    ToggleFrame.Position = UDim2.new(0, 10, 0, yPos)
+    ToggleFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    ToggleFrame.BackgroundTransparency = 0.3
+    ToggleFrame.BorderSizePixel = 0
+    ToggleFrame.ZIndex = 3
+    
+    local ToggleCorner = Instance.new("UICorner", ToggleFrame)
+    ToggleCorner.CornerRadius = UDim.new(0, 12)
+    
+    local ToggleStroke = Instance.new("UIStroke", ToggleFrame)
+    ToggleStroke.Color = Color3.fromRGB(70, 70, 85)
+    ToggleStroke.Thickness = 1
+    ToggleStroke.Transparency = 0.5
+    
+    local ToggleButton = Instance.new("TextButton", ToggleFrame)
+    ToggleButton.Size = UDim2.new(1, 0, 1, 0)
+    ToggleButton.BackgroundTransparency = 1
+    ToggleButton.Text = ""
+    ToggleButton.ZIndex = 4
+    
+    local Label = Instance.new("TextLabel", ToggleFrame)
+    Label.BackgroundTransparency = 1
+    Label.Position = UDim2.new(0, 50, 0, 0)
+    Label.Size = UDim2.new(1, -110, 1, 0)
+    Label.Font = Enum.Font.GothamBold
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextSize = 14
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 4
+    
+    local Emoji = Instance.new("TextLabel", ToggleFrame)
+    Emoji.BackgroundTransparency = 1
+    Emoji.Position = UDim2.new(0, 15, 0, 0)
+    Emoji.Size = UDim2.new(0, 30, 1, 0)
+    Emoji.Font = Enum.Font.GothamBold
+    Emoji.Text = emoji
+    Emoji.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Emoji.TextSize = 20
+    Emoji.ZIndex = 4
+    
+    -- Современный переключатель
+    local SwitchBG = Instance.new("Frame", ToggleFrame)
+    SwitchBG.Size = UDim2.new(0, 50, 0, 26)
+    SwitchBG.Position = UDim2.new(1, -60, 0.5, -13)
+    SwitchBG.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    SwitchBG.BackgroundTransparency = 0.3
+    SwitchBG.BorderSizePixel = 0
+    SwitchBG.ZIndex = 4
+    Instance.new("UICorner", SwitchBG).CornerRadius = UDim.new(1, 0)
+    
+    local SwitchCircle = Instance.new("Frame", SwitchBG)
+    SwitchCircle.Size = UDim2.new(0, 20, 0, 20)
+    SwitchCircle.Position = UDim2.new(0, 3, 0.5, -10)
+    SwitchCircle.BackgroundColor3 = Color3.fromRGB(200, 200, 220)
+    SwitchCircle.BorderSizePixel = 0
+    SwitchCircle.ZIndex = 5
+    Instance.new("UICorner", SwitchCircle).CornerRadius = UDim.new(1, 0)
+    
+    local enabled = false
+    
+    ToggleButton.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        
+        local bgColor = enabled and Color3.fromRGB(138, 43, 226) or Color3.fromRGB(50, 50, 70)
+        local bgTrans = enabled and 0.2 or 0.3
+        local circlePos = enabled and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)
+        local circleColor = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 220)
+        
+        TweenService:Create(SwitchBG, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            BackgroundColor3 = bgColor,
+            BackgroundTransparency = bgTrans
+        }):Play()
+        
+        TweenService:Create(SwitchCircle, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = circlePos,
+            BackgroundColor3 = circleColor
+        }):Play()
+        
+        TweenService:Create(ToggleStroke, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            Color = enabled and Color3.fromRGB(138, 43, 226) or Color3.fromRGB(70, 70, 85),
+            Transparency = enabled and 0.2 or 0.5
+        }):Play()
+    end)
+    
+    ToggleButton.MouseEnter:Connect(function()
+        TweenService:Create(ToggleFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+            BackgroundTransparency = 0.2
+        }):Play()
+    end)
+    
+    ToggleButton.MouseLeave:Connect(function()
+        TweenService:Create(ToggleFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+            BackgroundTransparency = 0.3
+        }):Play()
+    end)
+    
+    return ToggleButton, function() return enabled end
+end
+
+-- Создание переключателей
+local AutoFarmToggle, getAutoFarmState = createToggle(MainContent, "AutoFarm Candies", "🍬", 10)
+local AutoResetToggle, getAutoResetState = createToggle(MainContent, "Auto Reset", "🔄", 70)
+
+-- Слайдер скорости
+local SpeedContainer = Instance.new("Frame", MainContent)
+SpeedContainer.Size = UDim2.new(0, 260, 0, 70)
+SpeedContainer.Position = UDim2.new(0, 10, 0, 130)
+SpeedContainer.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+SpeedContainer.BackgroundTransparency = 0.3
+SpeedContainer.BorderSizePixel = 0
+SpeedContainer.ZIndex = 3
+Instance.new("UICorner", SpeedContainer).CornerRadius = UDim.new(0, 12)
+
+local SpeedStroke = Instance.new("UIStroke", SpeedContainer)
+SpeedStroke.Color = Color3.fromRGB(70, 70, 85)
+SpeedStroke.Thickness = 1
+SpeedStroke.Transparency = 0.5
+
+local SpeedLabel = Instance.new("TextLabel", SpeedContainer)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Position = UDim2.new(0, 15, 0, 8)
+SpeedLabel.Size = UDim2.new(1, -30, 0, 20)
+SpeedLabel.Font = Enum.Font.GothamBold
+SpeedLabel.Text = "⚡ Speed: 20"
+SpeedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedLabel.TextSize = 14
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpeedLabel.ZIndex = 4
+
+local SpeedSlider = Instance.new("Frame", SpeedContainer)
+SpeedSlider.Size = UDim2.new(1, -30, 0, 6)
+SpeedSlider.Position = UDim2.new(0, 15, 0, 35)
+SpeedSlider.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+SpeedSlider.BackgroundTransparency = 0.3
+SpeedSlider.BorderSizePixel = 0
+SpeedSlider.ZIndex = 4
+Instance.new("UICorner", SpeedSlider).CornerRadius = UDim.new(1, 0)
+
+local SpeedFill = Instance.new("Frame", SpeedSlider)
+SpeedFill.Size = UDim2.new(0.4, 0, 1, 0)
+SpeedFill.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+SpeedFill.BackgroundTransparency = 0.2
+SpeedFill.BorderSizePixel = 0
+SpeedFill.ZIndex = 5
+Instance.new("UICorner", SpeedFill).CornerRadius = UDim.new(1, 0)
+
+local SpeedThumb = Instance.new("Frame", SpeedSlider)
+SpeedThumb.Size = UDim2.new(0, 16, 0, 16)
+SpeedThumb.Position = UDim2.new(0.4, -8, 0.5, -8)
+SpeedThumb.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SpeedThumb.BorderSizePixel = 0
+SpeedThumb.ZIndex = 6
+Instance.new("UICorner", SpeedThumb).CornerRadius = UDim.new(1, 0)
+
+local WarningLabel = Instance.new("TextLabel", SpeedContainer)
+WarningLabel.BackgroundTransparency = 1
+WarningLabel.Position = UDim2.new(0, 15, 0, 48)
+WarningLabel.Size = UDim2.new(1, -30, 0, 15)
+WarningLabel.Font = Enum.Font.Gotham
+WarningLabel.Text = "⚠️ Speed over 25 may cause kick"
+WarningLabel.TextColor3 = Color3.fromRGB(255, 150, 150)
+WarningLabel.TextSize = 11
+WarningLabel.TextXAlignment = Enum.TextXAlignment.Left
+WarningLabel.ZIndex = 4
+
+-- Логика слайдера
+local farmSpeed = 20
+local draggingSlider = false
+
+local function updateSlider(input)
+    local pos = math.clamp((input.Position.X - SpeedSlider.AbsolutePosition.X) / SpeedSlider.AbsoluteSize.X, 0, 1)
+    farmSpeed = math.floor(pos * 50) + 1
+    
+    TweenService:Create(SpeedFill, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+        Size = UDim2.new(pos, 0, 1, 0)
+    }):Play()
+    
+    TweenService:Create(SpeedThumb, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+        Position = UDim2.new(pos, -8, 0.5, -8)
+    }):Play()
+    
+    SpeedLabel.Text = "⚡ Speed: " .. farmSpeed
+    
+    if farmSpeed > 25 then
+        WarningLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+    else
+        WarningLabel.TextColor3 = Color3.fromRGB(255, 150, 150)
+    end
+end
+
+SpeedSlider.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingSlider = true
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingSlider = false
+    end
+end)
+
+-- Misc вкладка
+local AntiAFKToggle, getAntiAFKState = createToggle(MiscContent, "Anti-AFK", "⏰", 10)
+
+-- Уменьшенный контейнер с ником
+local ProfileContainer = Instance.new("Frame", MainFrame)
+ProfileContainer.Size = UDim2.new(0, 160, 0, 50)
+ProfileContainer.Position = UDim2.new(0, 20, 1, -60)
+ProfileContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+ProfileContainer.BackgroundTransparency = 0.4
+ProfileContainer.BorderSizePixel = 0
+ProfileContainer.ZIndex = 2
+Instance.new("UICorner", ProfileContainer).CornerRadius = UDim.new(0, 8)
+
+local ProfileStroke = Instance.new("UIStroke", ProfileContainer)
+ProfileStroke.Color = Color3.fromRGB(80, 80, 100)
+ProfileStroke.Thickness = 1
+ProfileStroke.Transparency = 0.5
+
+-- Уменьшенная иконка профиля
+local ProfileIcon = Instance.new("ImageLabel", ProfileContainer)
+ProfileIcon.BackgroundTransparency = 1
+ProfileIcon.Size = UDim2.new(0, 32, 0, 32)
+ProfileIcon.Position = UDim2.new(0, 8, 0, 8)
+ProfileIcon.Image = "rbxthumb://type=AvatarHeadShot&id="..Player.UserId.."&w=420&h=420"
+ProfileIcon.ZIndex = 3
+Instance.new("UICorner", ProfileIcon).CornerRadius = UDim.new(1, 0)
+
+-- Уменьшенный текст
+local ProfileName = Instance.new("TextLabel", ProfileContainer)
+ProfileName.BackgroundTransparency = 1
+ProfileName.Position = UDim2.new(0, 48, 0, 6)
+ProfileName.Size = UDim2.new(1, -56, 0, 16)
+ProfileName.Font = Enum.Font.GothamBold
+ProfileName.Text = Player.DisplayName or "Player"
+ProfileName.TextColor3 = Color3.fromRGB(255, 255, 255)
+ProfileName.TextSize = 12
+ProfileName.TextXAlignment = Enum.TextXAlignment.Left
+ProfileName.TextTruncate = Enum.TextTruncate.AtEnd
+ProfileName.ZIndex = 3
+
+local ProfileUsername = Instance.new("TextLabel", ProfileContainer)
+ProfileUsername.BackgroundTransparency = 1
+ProfileUsername.Position = UDim2.new(0, 48, 0, 24)
+ProfileUsername.Size = UDim2.new(1, -56, 0, 14)
+ProfileUsername.Font = Enum.Font.Gotham
+ProfileUsername.Text = "@" .. Player.Name
+ProfileUsername.TextColor3 = Color3.fromRGB(180, 180, 200)
+ProfileUsername.TextSize = 10
+ProfileUsername.TextXAlignment = Enum.TextXAlignment.Left
+ProfileUsername.TextTruncate = Enum.TextTruncate.AtEnd
+ProfileUsername.ZIndex = 3
+
+-- Кнопка Toggle
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Parent = ScreenGui
+ToggleButton.Size = UDim2.new(0, 70, 0, 70)
+ToggleButton.Position = UDim2.new(0.05, 0, 0.1, 0)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+ToggleButton.BackgroundTransparency = 0.3
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Text = "🎃"
+ToggleButton.TextSize = 32
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextColor3 = Color3.fromRGB(255, 140, 0)
+ToggleButton.ZIndex = 10
+
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+local ToggleStroke = Instance.new("UIStroke", ToggleButton)
+ToggleStroke.Color = Color3.fromRGB(138, 43, 226)
+ToggleStroke.Thickness = 3
+ToggleStroke.Transparency = 0.3
+
+local ToggleGradient = Instance.new("UIGradient", ToggleStroke)
+ToggleGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(138, 43, 226)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 105, 180)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(138, 43, 226))
+}
+
+-- Анимация градиента кнопки (бесконечная)
+task.spawn(function()
+    while task.wait() do
+        local tween = TweenService:Create(ToggleGradient, TweenInfo.new(3, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), {
+            Rotation = ToggleGradient.Rotation + 360
+        })
+        tween:Play()
+        tween.Completed:Wait()
+    end
+end)
+
+-- Эффекты при наведении
+ToggleButton.MouseEnter:Connect(function()
+    TweenService:Create(ToggleButton, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 80, 0, 80),
+        BackgroundTransparency = 0.2
+    }):Play()
+end)
+
+ToggleButton.MouseLeave:Connect(function()
+    TweenService:Create(ToggleButton, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 70, 0, 70),
+        BackgroundTransparency = 0.3
+    }):Play()
+end)
+
+-- Переключение вкладок с анимацией
+MainTab.MouseButton1Click:Connect(function()
+    MainContent.Visible = true
+    MiscContent.Visible = false
+    
+    TweenService:Create(TabIndicator, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+        Position = UDim2.new(0, 7, 0, 7)
+    }):Play()
+    
+    MainTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MiscTab.TextColor3 = Color3.fromRGB(150, 150, 180)
+end)
+
+MiscTab.MouseButton1Click:Connect(function()
+    MainContent.Visible = false
+    MiscContent.Visible = true
+    
+    TweenService:Create(TabIndicator, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+        Position = UDim2.new(0, 83, 0, 7)
+    }):Play()
+    
+    MainTab.TextColor3 = Color3.fromRGB(150, 150, 180)
+    MiscTab.TextColor3 = Color3.fromRGB(255, 255, 255)
+end)
+
+-- Перетаскивание главного окна
+local dragging = false
+local dragStart, startPos
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- Перетаскивание кнопки Toggle
+local draggingButton = false
+local dragStartButton, startPosButton
+
+ToggleButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingButton = true
+        dragStartButton = input.Position
+        startPosButton = ToggleButton.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                draggingButton = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if draggingButton and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStartButton
+        ToggleButton.Position = UDim2.new(
+            startPosButton.X.Scale,
+            startPosButton.X.Offset + delta.X,
+            startPosButton.Y.Scale,
+            startPosButton.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- Функция открытия/закрытия UI
+local isVisible = true
+ToggleButton.MouseButton1Click:Connect(function()
+    isVisible = not isVisible
+    MainFrame.Visible = isVisible
+end)
+
+-- 🚧 СИСТЕМА УПРАВЛЕНИЯ БАРЬЕРАМИ
+local barriers = {}
+local originalBarrierStates = {}
+
+local function findBarriers()
+    barriers = {}
+    originalBarrierStates = {}
+    
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("Part") or obj:IsA("MeshPart") or obj:IsA("UnionOperation") then
+            local name = obj.Name:lower()
+            if name:find("barrier") or name:find("wall") or name:find("fence") or 
+               name:find("block") or name:find("obstacle") or name:find("border") then
+                table.insert(barriers, obj)
+                originalBarrierStates[obj] = {
+                    CanCollide = obj.CanCollide,
+                    Transparency = obj.Transparency,
+                    Material = obj.Material
+                }
+            end
+        end
+    end
+end
+
+task.wait(2)
+findBarriers()
+
+local function removeBarriers()
+    for _, barrier in pairs(barriers) do
+        pcall(function()
+            if barrier and barrier.Parent then
+                barrier.CanCollide = false
+                barrier.Transparency = 0.8
+                barrier.Material = Enum.Material.Neon
+                barrier.Color = Color3.fromRGB(255, 50, 50)
+            end
+        end)
+    end
+end
+
+local function restoreBarriers()
+    for barrier, originalState in pairs(originalBarrierStates) do
+        pcall(function()
+            if barrier and barrier.Parent then
+                barrier.CanCollide = originalState.CanCollide
+                barrier.Transparency = originalState.Transparency
+                barrier.Material = originalState.Material
+            end
+        end)
+    end
+end
+
+-- 🍬 ИСПРАВЛЕННАЯ ЛОГИКА АВТОФАРМА С ЗАДЕРЖКАМИ ПОСЛЕ КАЖДОЙ МОНЕТЫ
+
+local autoFarmEnabled = false
+local farming = false
+local bag_full = false
+local start_position
+local autoResetEnabled = false
+local resetting = false
+local lastActionTime = 0
+local actionDelay = 1.2 -- Задержка 1 секунда между переключениями режимов
+local currentMode = "idle" -- idle, teleporting, flying
+
+-- ДОБАВЛЕНА ПЕРЕМЕННАЯ ДЛЯ ЗАДЕРЖКИ ПОСЛЕ МОНЕТЫ
+local coinDelay = 0.7 -- Задержка 0.5 секунды после сбора каждой монеты
+
+local function getCharacter()
+    return Player.Character or Player.CharacterAdded:Wait()
+end
+
+local function getHRP()
+    local character = getCharacter()
+    return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+local function getTorso()
+    local character = getCharacter()
+    return character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
+end
+
+local function get_nearest_coin()
+    local hrp = getHRP()
+    if not hrp or not hrp.Parent then
+        return nil, math.huge
+    end
+    
+    local closest, dist = nil, math.huge
+    
+    for _, m in pairs(workspace:GetChildren()) do
+        if m:FindFirstChild("CoinContainer") then
+            for _, coin in pairs(m.CoinContainer:GetChildren()) do
+                if coin:IsA("BasePart") and coin:FindFirstChild("TouchInterest") then
+                    if coin.Parent and coin.Parent.Parent then
+                        local d = (hrp.Position - coin.Position).Magnitude
+                        if d < dist and d < 500 then
+                            closest, dist = coin, d
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return closest, dist
+end
+
+-- Подключение к событиям раунда
+local RoundStart = ReplicatedStorage:FindFirstChild("Remotes") and 
+                   ReplicatedStorage.Remotes:FindFirstChild("Gameplay") and 
+                   ReplicatedStorage.Remotes.Gameplay:FindFirstChild("RoundStart")
+                   
+local RoundEnd = ReplicatedStorage:FindFirstChild("Remotes") and 
+                 ReplicatedStorage.Remotes:FindFirstChild("Gameplay") and 
+                 ReplicatedStorage.Remotes.Gameplay:FindFirstChild("RoundEndFade")
+
+local function checkRoundState()
+    farming = true
+    pcall(function()
+        local hrp = getHRP()
+        if hrp then
+            start_position = hrp.CFrame
+        end
+    end)
+end
+
+if RoundStart then
+    RoundStart.OnClientEvent:Connect(function()
+        farming = true
+        pcall(function()
+            local hrp = getHRP()
+            if hrp then
+                start_position = hrp.CFrame
+            end
+        end)
+    end)
+end
+
+if RoundEnd then
+    RoundEnd.OnClientEvent:Connect(function()
+        farming = false
+        currentMode = "idle"
+        task.wait(1)
+        pcall(function()
+            if start_position then
+                local hrp = getHRP()
+                if hrp then
+                    hrp.CFrame = start_position
+                end
+            end
+        end)
+    end)
+end
+
+checkRoundState()
+
+-- Auto Reset Logic
+local CoinCollected = ReplicatedStorage:FindFirstChild("Remotes") and 
+                      ReplicatedStorage.Remotes:FindFirstChild("Gameplay") and 
+                      ReplicatedStorage.Remotes.Gameplay:FindFirstChild("CoinCollected")
+
+if CoinCollected then
+    CoinCollected.OnClientEvent:Connect(function(_, current, max)
+        if current == max and not resetting and getAutoResetState() then
+            resetting = true
+            bag_full = true
+            currentMode = "idle"
+            
+            pcall(function()
+                local hrp = getHRP()
+                if start_position and hrp and hrp.Parent then
+                    local tween = TweenService:Create(
+                        hrp, 
+                        TweenInfo.new(2, Enum.EasingStyle.Linear), 
+                        {CFrame = start_position}
+                    )
+                    tween:Play()
+                    tween.Completed:Wait()
+                end
+            end)
+            
+            task.wait(0.5)
+            
+            pcall(function()
+                local character = Player.Character
+                if character and character:FindFirstChild("Humanoid") then
+                    character.Humanoid.Health = 0
+                end
+            end)
+            
+            local success = pcall(function()
+                Player.CharacterAdded:Wait()
+            end)
+            
+            if success then
+                task.wait(3)
+            else
+                task.wait(5)
+            end
+            
+            resetting = false
+            bag_full = false
+        end
+    end)
+end
+
+Player.CharacterAdded:Connect(function(character)
+    local humanoid = character:WaitForChild("Humanoid")
+    humanoid.Died:Connect(function()
+        farming = false
+        currentMode = "idle"
+        task.wait(5)
+        farming = true
+    end)
+end)
+
+local barriersRemoved = false
+
+-- ИСПРАВЛЕННЫЙ ГЛАВНЫЙ ЦИКЛ АВТОФАРМА С ЗАДЕРЖКАМИ ПОСЛЕ КАЖДОЙ МОНЕТЫ
+task.spawn(function()
+    while task.wait(0.1) do
+        local newAutoFarmState = getAutoFarmState()
+        
+        -- Управление барьерами при включении/выключении автофарма
+        if newAutoFarmState ~= autoFarmEnabled then
+            if newAutoFarmState then
+                removeBarriers()
+                barriersRemoved = true
+            else
+                restoreBarriers()
+                barriersRemoved = false
+                currentMode = "idle"
+            end
+        end
+        
+        autoFarmEnabled = newAutoFarmState
+        
+        if autoFarmEnabled and farming and not bag_full and not resetting then
+            local success, coin, dist = pcall(get_nearest_coin)
+            
+            if success and coin and dist and coin:FindFirstChild("TouchInterest") then
+                local hrp = getHRP()
+                local torso = getTorso()
+                
+                if hrp and hrp.Parent and torso and torso.Parent then
+                    local targetPosition = coin.Position
+                    local targetCFrame = CFrame.new(targetPosition)
+                    local currentTime = tick()
+                    
+                    if dist > 30 then
+                        -- Телепортация для дальних монет
+                        if currentMode ~= "teleporting" then
+                            -- Переключаемся на телепортацию, ждем задержку
+                            if currentTime - lastActionTime >= actionDelay then
+                                currentMode = "teleporting"
+                                lastActionTime = currentTime
+                            else
+                                task.wait(actionDelay - (currentTime - lastActionTime))
+                                currentMode = "teleporting"
+                                lastActionTime = tick()
+                            end
+                        end
+                        
+                        pcall(function()
+                            hrp.CFrame = targetCFrame
+                        end)
+                    else
+                        -- Плавное движение для ближних монет
+                        if currentMode ~= "flying" then
+                            -- Переключаемся на полет, ждем задержку
+                            if currentTime - lastActionTime >= actionDelay then
+                                currentMode = "flying"
+                                lastActionTime = currentTime
+                            else
+                                task.wait(actionDelay - (currentTime - lastActionTime))
+                                currentMode = "flying"
+                                lastActionTime = tick()
+                            end
+                        end
+                        
+                        local tween = TweenService:Create(
+                            hrp, 
+                            TweenInfo.new(dist / math.max(farmSpeed, 10), Enum.EasingStyle.Linear), 
+                            {CFrame = targetCFrame}
+                        )
+                        tween:Play()
+                        
+                        local startTime = tick()
+                        while tick() - startTime < 2 do
+                            if not coin:FindFirstChild("TouchInterest") or not farming or not autoFarmEnabled or bag_full or resetting then
+                                break
+                            end
+                            task.wait(0.1)
+                        end
+                        pcall(function() tween:Cancel() end)
+                    end
+                    
+                    -- ДОБАВЛЕНА ЗАДЕРЖКА ПОСЛЕ КАЖДОЙ СОБРАННОЙ МОНЕТЫ
+                    -- Проверяем, была ли монета собрана (исчез TouchInterest)
+                    if not coin:FindFirstChild("TouchInterest") then
+                        task.wait(coinDelay) -- Задержка после сбора монеты
+                    end
+                end
+            else
+                task.wait(0.5)
+            end
+        else
+            currentMode = "idle"
+            task.wait(0.3)
+        end
+    end
+end)
+
+-- ⚙️ ANTI-AFK ФУНКЦИЯ
+local antiAfkConnection = nil
+
+local function toggleAntiAFK()
+    if getAntiAFKState() then
+        local VirtualInputManager = game:GetService("VirtualInputManager")
+
+        local GC = getconnections or get_signal_cons  
+        if GC then  
+            for i,v in pairs(GC(Player.Idled)) do  
+                if v["Disable"] then  
+                    v["Disable"](v)  
+                elseif v["Disconnect"] then  
+                    v["Disconnect"](v)  
+                end  
+            end  
+        end  
+          
+        antiAfkConnection = RunService.Heartbeat:Connect(function()  
+            if getAntiAFKState() then  
+                task.wait(25)
+                
+                if getAntiAFKState() then
+                    pcall(function()
+                        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Space, false, game)  
+                        task.wait(0.1)  
+                        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Space, false, game)
+                    end)
+                end
+            else  
+                if antiAfkConnection then  
+                    antiAfkConnection:Disconnect()  
+                    antiAfkConnection = nil  
+                end  
+            end  
+        end)  
+          
+        Player.Idled:Connect(function()  
+            if getAntiAFKState() then  
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Space, false, game)  
+                    task.wait(0.1)  
+                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Space, false, game)  
+                end)
+            end  
+        end)
+    else  
+        if antiAfkConnection then  
+            antiAfkConnection:Disconnect()  
+            antiAfkConnection = nil  
+        end  
+    end
+end
+
+AntiAFKToggle.MouseButton1Click:Connect(function()
+    toggleAntiAFK()
+end)
+
+-- Обновление поиска барьеров при смене карты
+workspace.DescendantAdded:Connect(function(descendant)
+    if (descendant:IsA("Part") or descendant:IsA("MeshPart") or descendant:IsA("UnionOperation")) then
+        local name = descendant.Name:lower()
+        if name:find("barrier") or name:find("wall") or name:find("fence") or 
+           name:find("block") or name:find("obstacle") or name:find("border") then
+            if not barriersRemoved then
+                table.insert(barriers, descendant)
+                originalBarrierStates[descendant] = {
+                    CanCollide = descendant.CanCollide,
+                    Transparency = descendant.Transparency,
+                    Material = descendant.Material
+                }
+            else
+                pcall(function()
+                    descendant.CanCollide = false
+                    descendant.Transparency = 0.8
+                    descendant.Material = Enum.Material.Neon
+                    descendant.Color = Color3.fromRGB(255, 50, 50)
+                end)
+            end
+        end
+    end
+end)
